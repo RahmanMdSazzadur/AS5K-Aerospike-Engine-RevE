@@ -1,0 +1,63 @@
+{
+  "revision": "Rev E (33 Watertight Solids, 0 Interferences, 72-ch Shroud, 60/30-ch Bifurcated Spike, Ansys 2025 R2 A-J Verified)",
+  "cad_envelope_mm": {
+    "max_OD": 236.0,
+    "total_height": 253.93,
+    "fits_250mm_LPBF_plate": true
+  },
+  "mass_budget": {
+    "total_dry_mass_kg": 26.18,
+    "note": "Rev E CAD dry mass (up +0.15 kg from Rev D 26.03 kg due to 72-ch shroud / 60-30-ch spike rib geometry).",
+    "lpbf_as_printed_blank_masses_kg": {
+      "Outer_Chamber_Shroud_Blank": 8.33,
+      "Central_Aerospike_Plug_Blank": 7.84
+    }
+  },
+  "pressures_bar": {
+    "Pc_nominal": 30.0,
+    "MEOP_chamber": 36.0,
+    "MEOP_coolant": 52.0,
+    "Hydrostatic_Proof": 78.0,
+    "Minimum_Burst": 104.0,
+    "note": "If adding a cavitating venturi on the ethanol leg, raise tank to 52-54 bar (bump proof to 81 bar) or use Coriolis + calibrated orifice at 48 bar."
+  },
+  "seal_bom_correction": {
+    "outer_fuel_oring_note": "Do NOT order early-rev AS568-156 (ID 107.62 mm). Verify CNC groove (ID 198.4 mm x 2.80 W x 2.20 D) and order ID 196-198 mm x 2.62 mm CS PTFE-encapsulated FKM."
+  },
+  "ansys_2025R2_mapdl_3d_sector_lcf": {
+    "shroud_revE_72ch_rib_temp_K": 881.5,
+    "shroud_revE_72ch_BISO_SEQV_MPa": 1060.3,
+    "shroud_revE_72ch_EPPL_pct": 0.85,
+    "shroud_revE_72ch_EPTO_pct": 1.37,
+    "spike_revE_60ch_rib_temp_K": 866.1,
+    "spike_revE_60ch_BISO_SEQV_MPa": 1081.2,
+    "spike_revE_60ch_EPPL_pct": 1.02,
+    "spike_revE_60ch_EPTO_pct": 1.54,
+    "status": "PASS (3D rib hot spots reduced -220 K shroud / -453 K spike vs Rev D; Chaboche TB,CHAB advised prior to flight cert)"
+  },
+  "ansys_2025R2_fluent_3ddp_coolant": {
+    "shroud_72ch_2pass_v_m_s": "9.04 / 7.40",
+    "shroud_72ch_2pass_dP_per_pass_bar": 1.35,
+    "shroud_72ch_2pass_T_hw_avg_K": 426.1,
+    "shroud_72ch_2pass_hc_throat_W_m2K": "19696 - 32403",
+    "spike_60ch_2pass_v_m_s": "34.36 / 13.85",
+    "spike_60ch_2pass_dP_per_pass_bar": 1.85,
+    "spike_60ch_2pass_T_hw_avg_K": 416.3,
+    "spike_60ch_2pass_hc_throat_W_m2K": 33319,
+    "status": "PASS"
+  },
+  "ansys_2025R2_workbench_systems_A_to_J": {
+    "project_file": "03_Ansys_Simulations/AS5K_RevE_Workbench/AS5K_RevE_Manual.wbpj",
+    "gui_screenshots_unique_count": 37,
+    "A_Thrust_Dome_78bar_Proof": "50.811 MPa peak von-Mises, 4.865 um max deformation (104,258 nodes)",
+    "B_RevE_Spike_Modal": "f1 = 1,342.8 Hz (4.48x above 300 Hz chugging; 27,797 nodes / 113,651 elems)",
+    "C_RevE_Spike_SteadyState_Thermal": "Min 154.5 C, Avg 957.02 C, Max 1,645.2 C (macro uncooled-ramp BC)",
+    "D_RevE_Spike_Coupled_Static_Structural": "von-Mises Max 552.48 MPa, Total Deformation Max 2.080 mm",
+    "E_Shroud_36ch_SteadyState_Thermal": "Min 278.67 C, Avg 775.31 C, Max 1,390.4 C (18,668 nodes / 67,714 elems)",
+    "F_Shroud_36ch_Coupled_Static_Structural": "Linear-elastic macro Max 5,524 MPa, Total Deformation Max 2.221 mm",
+    "G_Fluent_Alt12km_NPR150": "Mach 3.91 closed wake",
+    "H_Fluent_SeaLevel_NPR29p6": "Mach 3.03 open wake",
+    "I_Fluent_RevE_Shroud_72ch_3DCoolant": "Static Temp 293 - 591 K",
+    "J_Fluent_RevE_Spike_60ch_3DCoolant": "Static Temp 328 - 612 K"
+  }
+}

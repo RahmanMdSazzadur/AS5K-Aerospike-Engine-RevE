@@ -1,0 +1,267 @@
+/BATCH
+/TITLE,AS-5K Rev D Outer Shroud 5-deg 3D Sector - Coupled Thermal + 2-Cycle Elasto-Plastic LCF
+/CWD,'D:\projects\aerospike engine\03_Ansys_Simulations\06_FEA_3D_Sector_ElastoPlastic_LCF\Shroud_5deg'
+RESUME,shroud_5deg_geom,db
+/FILNAME,as5k_shroud_3d_lcf,0
+
+/PREP7
+! 10-node quadratic tetrahedral thermal element
+ET,1,SOLID87
+
+! Temperature-dependent Inconel 718 (AMS 5663)
+MPTEMP,1,293,473,673,800,973
+MPDATA,KXX,1,,11.4,14.7,17.8,19.6,22.2
+MPDATA,DENS,1,,8190,8190,8190,8190,8190
+MPDATA,C,1,,435,465,505,535,575
+MPDATA,EX,1,,200e9,192e9,181e9,172e9,158e9
+MPDATA,PRXY,1,,0.29,0.29,0.29,0.29,0.29
+MPDATA,ALPX,1,,13.0e-6,13.5e-6,14.0e-6,14.4e-6,15.1e-6
+
+! Bilinear Isotropic Hardening (BISO) - AMS 5663 Inconel 718
+TB,BISO,1,5
+TBTEMP,293
+TBDATA,1,1035e6,1500e6
+TBTEMP,473
+TBDATA,1,980e6,1400e6
+TBTEMP,673
+TBDATA,1,920e6,1300e6
+TBTEMP,800
+TBDATA,1,895e6,1200e6
+TBTEMP,973
+TBDATA,1,820e6,1100e6
+
+! Smart mesh sizing: fine on hot wall & cooling channel (areas 1..7, 27..41), coarser in thick outer flange
+ALLSEL,ALL
+AESIZE,ALL,0.0028
+ASEL,S,AREA,,1,2
+ASEL,A,AREA,,4,6
+ASEL,A,AREA,,27,41
+AESIZE,ALL,0.00105
+ASEL,S,AREA,,7
+AESIZE,ALL,0.0015
+ASEL,S,AREA,,20,24
+AESIZE,ALL,0.0015
+ALLSEL,ALL
+MSHAPE,1,3D
+MSHKEY,0
+VMESH,ALL
+
+*GET,NUM_ND,NODE,,COUNT
+*GET,NUM_EL,ELEM,,COUNT
+*CFOPEN,shroud_3d_mesh,txt
+*VWRITE,NUM_ND,NUM_EL
+('NODES=',F10.0,' ELEMS=',F10.0)
+*CFCLOS
+
+! --- EXACT THERMAL BOUNDARY CONDITIONS (40/40 exterior faces verified from ext_areas.txt) ---
+! Hot gas cowl & throat: Areas 1,2,4,5,6
+ASEL,S,AREA,,1,2
+ASEL,A,AREA,,4,6
+SFA,ALL,,CONV,3241,2160
+! Hot gas chamber barrel: Area 7
+ASEL,S,AREA,,7
+SFA,ALL,,CONV,2150,1950
+! Top injector seat & flange top: Areas 8,9,10
+ASEL,S,AREA,,8,10
+SFA,ALL,,CONV,2500,320
+! Outer ambient jacket: Areas 11..19
+ASEL,S,AREA,,11,19
+SFA,ALL,,CONV,25,293
+! Lower collector plenum: Areas 20..24
+ASEL,S,AREA,,20,24
+SFA,ALL,,CONV,12000,300
+! Rev D contoured cooling channel walls (incl. end cap 41): Areas 27..41
+ASEL,S,AREA,,27,41
+SFA,ALL,,CONV,24000,330
+ALLSEL,ALL
+FINISH
+
+/SOLU
+ANTYPE,STATIC
+TUNIF,330
+SOLVE
+FINISH
+
+/POST1
+SET,LAST
+NSORT,TEMP,,0,0
+*GET,T_MAX_K,SORT,,MAX
+*GET,T_MIN_K,SORT,,MIN
+
+/SHOW,PNG,,0
+PNGR,COMP,1,-1
+PNGR,ORIENT,HORIZ
+/RGB,INDEX,100,100,100,0
+/RGB,INDEX,0,0,0,15
+/GFILE,1200
+/VIEW,1,1,0.35,0.25
+/TITLE,AS-5K Rev D Shroud 5-deg 3D Sector - Temperature (K)
+PLNSOL,TEMP,,0
+/SHOW,CLOSE
+FINISH
+
+! --- SWITCH TO 3D ELASTO-PLASTIC STRUCTURAL (SOLID187) ---
+/PREP7
+ETCHG,TTS
+TREF,293
+LSCLEAR,ALL
+
+! Define cylindrical CS 11 centered on global Z for theta = 5.0 deg mirror symmetry plane
+LOCAL,11,1,0,0,0,0,0,0
+CSYS,0
+
+! Rotate nodes on Area 25 (theta=5.0 deg symmetry plane) into CS 11 so UY = u_theta!
+ASEL,S,AREA,,25
+NSLA,S,1
+CSYS,11
+NROTAT,ALL
+CSYS,0
+ALLSEL,ALL
+FINISH
+
+/SOLU
+ANTYPE,STATIC
+NLGEOM,ON
+OUTRES,ALL,LAST
+
+! Mirror symmetry constraints (persistent across all load steps)
+! theta = 0 deg plane (Area 42, global Y=0): UY = 0
+ASEL,S,AREA,,42
+NSLA,S,1
+D,ALL,UY,0
+! theta = 5.0 deg plane (Area 25, rotated into CS 11): UY (= u_theta) = 0
+ASEL,S,AREA,,25
+NSLA,S,1
+D,ALL,UY,0
+! Top bolted flange face (Area 10, Z=108 mm): axial UZ = 0
+ASEL,S,AREA,,10
+NSLA,S,1
+D,ALL,UZ,0
+ALLSEL,ALL
+
+! --- LOAD STEP 1: HOT-FIRE PEAK #1 (Rev D Temp + 36 bar Pc + 52 bar Coolant) ---
+TIME,1.0
+AUTOTS,ON
+NSUBST,6,24,4
+LDREAD,TEMP,,,,,'as5k_shroud_3d_lcf','rth'
+ASEL,S,AREA,,2
+ASEL,A,AREA,,4,7
+SFA,ALL,,PRES,3.6e6
+ASEL,S,AREA,,20,24
+ASEL,A,AREA,,27,41
+SFA,ALL,,PRES,5.2e6
+ALLSEL,ALL
+SOLVE
+
+! --- LOAD STEP 2: SHUTDOWN #1 (293 K Uniform + Zero Pressure -> Residual Stress) ---
+TIME,2.0
+AUTOTS,ON
+NSUBST,5,20,3
+BFUNIF,TEMP,293
+ASEL,S,AREA,,2
+ASEL,A,AREA,,4,7
+ASEL,A,AREA,,20,24
+ASEL,A,AREA,,27,41
+SFADELE,ALL,ALL,PRES
+ALLSEL,ALL
+SOLVE
+
+! --- LOAD STEP 3: HOT-FIRE PEAK #2 (Check Plastic Shakedown!) ---
+TIME,3.0
+AUTOTS,ON
+NSUBST,6,24,4
+LDREAD,TEMP,,,,,'as5k_shroud_3d_lcf','rth'
+ASEL,S,AREA,,2
+ASEL,A,AREA,,4,7
+SFA,ALL,,PRES,3.6e6
+ASEL,S,AREA,,20,24
+ASEL,A,AREA,,27,41
+SFA,ALL,,PRES,5.2e6
+ALLSEL,ALL
+SOLVE
+
+! --- LOAD STEP 4: SHUTDOWN #2 (Check Residual & Cumulative Plastic Strain) ---
+TIME,4.0
+AUTOTS,ON
+NSUBST,5,20,3
+BFUNIF,TEMP,293
+ASEL,S,AREA,,2
+ASEL,A,AREA,,4,7
+ASEL,A,AREA,,20,24
+ASEL,A,AREA,,27,41
+SFADELE,ALL,ALL,PRES
+ALLSEL,ALL
+SOLVE
+FINISH
+
+/POST1
+! Extract peak values at Cycle 1 Hot, Shutdown 1, Cycle 2 Hot, Shutdown 2
+SET,1,LAST
+NSORT,S,EQV,0,0
+*GET,S1_EQV,SORT,,MAX
+NSORT,EPPL,EQV,0,0
+*GET,EPPL1,SORT,,MAX
+NSORT,EPTO,EQV,0,0
+*GET,EPTO1,SORT,,MAX
+NSORT,U,SUM,0,0
+*GET,USUM1,SORT,,MAX
+
+/SHOW,PNG,,0
+PNGR,COMP,1,-1
+PNGR,ORIENT,HORIZ
+/RGB,INDEX,100,100,100,0
+/RGB,INDEX,0,0,0,15
+/GFILE,1200
+/VIEW,1,1,0.35,0.25
+/TITLE,AS-5K Rev D Shroud 5-deg 3D Elasto-Plastic - Cycle 1 von Mises (Pa)
+PLNSOL,S,EQV,0,1.0
+/SHOW,CLOSE
+
+/SHOW,PNG,,0
+PNGR,COMP,1,-1
+PNGR,ORIENT,HORIZ
+/RGB,INDEX,100,100,100,0
+/RGB,INDEX,0,0,0,15
+/GFILE,1200
+/VIEW,1,1,0.35,0.25
+/TITLE,AS-5K Rev D Shroud 5-deg 3D Elasto-Plastic - Cycle 1 Plastic Strain
+PLNSOL,EPPL,EQV,0,1.0
+/SHOW,CLOSE
+
+SET,2,LAST
+NSORT,S,EQV,0,0
+*GET,S2_RES,SORT,,MAX
+NSORT,EPPL,EQV,0,0
+*GET,EPPL2,SORT,,MAX
+
+SET,3,LAST
+NSORT,S,EQV,0,0
+*GET,S3_EQV,SORT,,MAX
+NSORT,EPPL,EQV,0,0
+*GET,EPPL3,SORT,,MAX
+NSORT,EPTO,EQV,0,0
+*GET,EPTO3,SORT,,MAX
+
+SET,4,LAST
+NSORT,S,EQV,0,0
+*GET,S4_RES,SORT,,MAX
+NSORT,EPPL,EQV,0,0
+*GET,EPPL4,SORT,,MAX
+
+*CFOPEN,shroud_3d_lcf_summary,txt
+*VWRITE,NUM_ND,NUM_EL
+('NODES=',F10.0,' ELEMS=',F10.0)
+*VWRITE,T_MAX_K,T_MIN_K
+('T_MAX_K=',F10.2,' T_MIN_K=',F10.2)
+*VWRITE,S1_EQV/1e6,EPPL1*100,EPTO1*100,USUM1*1000
+('CYC1_HOT: SEQV_MPA=',F8.2,' EPPL_PCT=',F8.4,' EPTO_PCT=',F8.4,' USUM_MM=',F8.4)
+*VWRITE,S2_RES/1e6,EPPL2*100
+('CYC1_OFF: SRES_MPA=',F8.2,' EPPL_PCT=',F8.4)
+*VWRITE,S3_EQV/1e6,EPPL3*100,EPTO3*100
+('CYC2_HOT: SEQV_MPA=',F8.2,' EPPL_PCT=',F8.4,' EPTO_PCT=',F8.4)
+*VWRITE,S4_RES/1e6,EPPL4*100
+('CYC2_OFF: SRES_MPA=',F8.2,' EPPL_PCT=',F8.4)
+*CFCLOS
+SAVE,as5k_shroud_3d_lcf,db
+FINISH
+/EXIT,NOSAVE

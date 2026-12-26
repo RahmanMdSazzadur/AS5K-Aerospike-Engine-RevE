@@ -1,0 +1,121 @@
+/BATCH
+/TITLE,AS-5K Rev D Upper Manifold & Thrust Dome - 78 bar Hydrostatic Proof & 52 bar MEOP FEA
+/FILNAME,as5k_dome_proof,0
+
+/PREP7
+ET,1,PLANE183,,,1         ! 8-node quadratic axisymmetric structural solid
+MP,EX,1,200e9             ! Inconel 718 @ RT / cryo proof (AMS 5663, Sy = 1035 MPa)
+MP,PRXY,1,0.29
+MP,DENS,1,8190
+
+! Exact Rev C/D Upper Thrust Dome axisymmetric cross-section
+K,1,  0.0050, 0.1080
+K,2,  0.0050, 0.1560
+K,3,  0.0000, 0.1560
+K,4,  0.0000, 0.1680
+K,5,  0.0700, 0.1680
+K,6,  0.0700, 0.1460
+K,7,  0.0920, 0.1240
+K,8,  0.1180, 0.1240
+K,9,  0.1180, 0.1080
+K,10, 0.0875, 0.1080
+K,11, 0.0875, 0.1140
+K,12, 0.0390, 0.1140
+K,13, 0.0390, 0.1080
+LSEL,NONE
+*DO,I,1,12
+  L,I,I+1
+*ENDDO
+L,13,1
+AL,ALL
+
+! Subtract internal LOX plenum (R=46..55.5, Z=114..135) & Fuel plenum (R=63..76, Z=114..121)
+K,101, 0.0460, 0.1140
+K,102, 0.0555, 0.1140
+K,103, 0.0555, 0.1320
+K,104, 0.0508, 0.1350
+K,105, 0.0460, 0.1320
+LSEL,NONE
+*DO,I,101,104
+  L,I,I+1
+*ENDDO
+L,105,101
+AL,ALL
+
+K,201, 0.0630, 0.1140
+K,202, 0.0760, 0.1140
+K,203, 0.0760, 0.1210
+K,204, 0.0630, 0.1210
+LSEL,NONE
+L,201,202
+L,202,203
+L,203,204
+L,204,201
+AL,ALL
+
+ASEL,S,AREA,,2,3
+CM,CAVS,AREA
+ALLSEL,ALL
+ASBA,1,CAVS,,DELETE,DELETE
+ALLSEL,ALL
+
+ESIZE,0.0012
+MSHAPE,1,2D
+AMESH,ALL
+
+! Fixed at thrust-stand M10 mount face (top face Y = 0.168 m, R = 0.045..0.070) + M8 bolt flange contact
+NSEL,S,LOC,Y,0.1679,0.1681
+NSEL,R,LOC,X,0.045,0.070
+D,ALL,UY,0
+
+! 78 bar (7.8 MPa) HYDROSTATIC PROOF PRESSURE on ALL internal plenums + bottom chamber/injector face!
+KSEL,S,KP,,101,105
+LSLK,S,1
+SFL,ALL,PRES,7.8e6
+KSEL,S,KP,,201,204
+LSLK,S,1
+SFL,ALL,PRES,7.8e6
+KSEL,S,KP,,11,12
+LSLK,S,1
+SFL,ALL,PRES,7.8e6
+KSEL,S,KP,,1,2
+LSLK,S,1
+SFL,ALL,PRES,7.8e6
+
+! Upward 16x M8 bolt clamping / reaction on outer flange (R = 0.102..0.116, Y = 0.124 -> downward preload = 78 bar sep reaction)
+NSEL,S,LOC,Y,0.1079,0.1081
+NSEL,R,LOC,X,0.102,0.116
+D,ALL,UY,0
+
+ALLSEL,ALL
+FINISH
+
+/SOLU
+ANTYPE,STATIC
+SOLVE
+FINISH
+
+/POST1
+SET,LAST
+NSORT,S,EQV,0,0
+*GET,S_PROOF_PA,SORT,,MAX
+NSORT,U,SUM,0,0
+*GET,U_PROOF_M,SORT,,MAX
+PRRSOL,F
+
+*CFOPEN,dome_proof_summary,txt
+*VWRITE,S_PROOF_PA/1e6,U_PROOF_M*1000,1035.0/(S_PROOF_PA/1e6)
+('S_PROOF_78BAR_MPA=',F10.2,' U_PROOF_MM=',F10.4,' FOS_PROOF_YIELD=',F8.2)
+*CFCLOS
+
+/SHOW,PNG,,0
+PNGR,COMP,1,-1
+PNGR,ORIENT,HORIZ
+/RGB,INDEX,100,100,100,0
+/RGB,INDEX,0,0,0,15
+/GFILE,1200
+/TITLE,AS-5K Upper Thrust Dome - 78 bar Hydrostatic Proof von Mises Stress (Pa)
+PLNSOL,S,EQV,0,1.0
+/SHOW,CLOSE
+FINISH
+/EXIT,NOSAVE

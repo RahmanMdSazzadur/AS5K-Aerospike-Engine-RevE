@@ -1,0 +1,62 @@
+/BATCH
+/TITLE,AS-5K Rev D Central Aerospike Plug - Modal Vibration Analysis (First 6 Modes)
+/FILNAME,as5k_spike_modal,0
+
+/PREP7
+ET,1,SOLID187
+MP,EX,1,181e9             ! Inconel 718 @ hot-fire average temp
+MP,PRXY,1,0.29
+MP,DENS,1,8190
+
+! Axisymmetric spike profile revolved 360 deg for true 3D bending & axial modes!
+K,1,  0.018000, -0.085928
+K,2,  0.005000, -0.085928
+K,3,  0.005000,  0.108000
+K,4,  0.039000,  0.108000
+K,5,  0.042000,  0.100000
+K,6,  0.042000,  0.028000
+K,7,  0.056400,  0.003800
+K,8,  0.046700, -0.008500
+K,9,  0.034030, -0.032469
+K,10, 0.025505, -0.057073
+LSEL,NONE
+*DO,I,1,9
+  L,I,I+1
+*ENDDO
+L,10,1
+AL,ALL
+
+K,500, 0, -0.10, 0
+K,501, 0,  0.12, 0
+VROTAT,1,,,,,,500,501,360,4
+VGLUE,ALL
+
+ESIZE,0.009
+MSHAPE,1,3D
+VMESH,ALL
+
+! Fixed at top bolted mounting flange (Y = 0.108 m)
+NSEL,S,LOC,Y,0.1078,0.1082
+D,ALL,ALL,0
+ALLSEL,ALL
+FINISH
+
+/SOLU
+ANTYPE,MODAL
+MODOPT,LANB,6
+MXPAND,6,,,NO
+SOLVE
+FINISH
+
+/POST1
+SET,LIST
+*DIM,FREQS,ARRAY,6
+*DO,M,1,6
+  *GET,FREQS(M),MODE,M,FREQ
+*ENDDO
+*CFOPEN,spike_modal_summary,txt
+*VWRITE,FREQS(1),FREQS(2),FREQS(3),FREQS(4),FREQS(5),FREQS(6)
+('MODES_HZ=',6(F10.1,1X))
+*CFCLOS
+FINISH
+/EXIT,NOSAVE

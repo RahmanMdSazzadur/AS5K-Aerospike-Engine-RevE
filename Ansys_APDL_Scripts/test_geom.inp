@@ -1,0 +1,215 @@
+/BATCH
+/TITLE,AS-5K Rev D Outer Shroud 5-deg Half-Pitch Sector - 3D Coupled Thermal + Elasto-Plastic LCF
+/CWD,'D:\projects\aerospike engine\03_Ansys_Simulations\06_FEA_3D_Sector_ElastoPlastic_LCF\Shroud_5deg'
+/FILNAME,as5k_shroud_3d_lcf,0
+
+/PREP7
+! 3D 10-node tetrahedral thermal element (SOLID87 -> etched to SOLID187 structural)
+ET,1,SOLID87
+
+! Temperature-dependent Inconel 718 (AMS 5663) properties
+MPTEMP,1,293,473,673,800,973
+MPDATA,KXX,1,,11.4,14.7,17.8,19.6,22.2
+MPDATA,DENS,1,,8190,8190,8190,8190,8190
+MPDATA,C,1,,435,465,505,535,575
+MPDATA,EX,1,,200e9,192e9,181e9,172e9,158e9
+MPDATA,PRXY,1,,0.29,0.29,0.29,0.29,0.29
+MPDATA,ALPX,1,,13.0e-6,13.5e-6,14.0e-6,14.4e-6,15.1e-6
+
+! Bilinear Isotropic Hardening (BISO) for AMS 5663 Inconel 718 (temperature-dependent)
+TB,BISO,1,5
+TBTEMP,293
+TBDATA,1,1035e6,1500e6
+TBTEMP,473
+TBDATA,1,980e6,1400e6
+TBTEMP,673
+TBDATA,1,920e6,1300e6
+TBTEMP,800
+TBDATA,1,895e6,1200e6
+TBTEMP,973
+TBDATA,1,820e6,1100e6
+
+! Axis points along global Z: (0,0,0) -> (0,0,1)
+! Sketch 2D profile in XZ plane (X = R, Y = 0, Z = axial height)
+K,901,0,0,-0.05
+K,902,0,0, 0.15
+
+! Outer shroud outer profile (matching Rev D 2D qualified deck)
+K,1,  0.0620, 0, 0.0000
+K,2,  0.0598, 0, 0.0032
+K,3,  0.0592, 0, 0.0065
+K,4,  0.0615, 0, 0.0110
+K,5,  0.0685, 0, 0.0180
+K,6,  0.0760, 0, 0.0260
+K,7,  0.0760, 0, 0.1000
+K,8,  0.0875, 0, 0.1000
+K,9,  0.0875, 0, 0.1080
+K,10, 0.1180, 0, 0.1080
+K,11, 0.1180, 0, 0.0920
+K,12, 0.0910, 0, 0.0920
+K,13, 0.0860, 0, 0.0860
+K,14, 0.0860, 0, 0.0260
+K,15, 0.0915, 0, 0.0210
+K,16, 0.0915, 0, 0.0100
+K,17, 0.0850, 0, 0.0040
+K,18, 0.0655, 0, 0.0000
+LSEL,NONE
+*DO,I,1,17
+  L,I,I+1
+*ENDDO
+L,18,1
+AL,ALL
+
+! Lower collector plenum (360-deg annular cavity)
+K,101, 0.0790, 0, 0.0110
+K,102, 0.0865, 0, 0.0110
+K,103, 0.0865, 0, 0.0190
+K,104, 0.0825, 0, 0.0230
+K,105, 0.0790, 0, 0.0195
+LSEL,NONE
+*DO,I,101,104
+  L,I,I+1
+*ENDDO
+L,105,101
+AL,ALL
+
+! Continuous Rev D contoured cooling channel (0.9 mm hot wall + teardrop crown)
+K,201, 0.0629, 0, 0.0011
+K,202, 0.0658, 0, 0.0011
+K,203, 0.0630, 0, 0.0065
+K,204, 0.0652, 0, 0.0110
+K,205, 0.0722, 0, 0.0180
+K,206, 0.0793, 0, 0.0260
+K,207, 0.0793, 0, 0.0975
+K,208, 0.0781, 0, 0.0992
+K,209, 0.0769, 0, 0.0975
+K,210, 0.0769, 0, 0.0258
+K,211, 0.0695, 0, 0.0176
+K,212, 0.0625, 0, 0.0106
+K,213, 0.0602, 0, 0.0065
+K,214, 0.0608, 0, 0.0032
+LSEL,NONE
+*DO,I,201,213
+  L,I,I+1
+*ENDDO
+L,214,201
+AL,ALL
+
+ALLSEL,ALL
+! Build 2D base region with plenum subtracted (Area 4 = rib cross-section)
+ASBA,1,2,,DELETE,DELETE
+! Keep a copy of Area 3 (channel) and Area 4 (rib) before subtracting channel
+AGEN,2,4,,,,,0,,0,0   ! Copy rib -> new area (no offset)
+*GET,A_RIB,AREA,,NUM,MAX
+*GET,A_CH,AREA,,NUM,MIN
+! Wait: assign clean selection by area size!
+ALLSEL,ALL
+*GET,N_AR,AREA,,COUNT
+! Subtract channel (A_CH) from the OTHER area to make channel-zone cross-section
+ASEL,S,AREA,,3
+CM,CH_AR,AREA
+ALLSEL,ALL
+ASBA,4,CH_AR,,DELETE,KEEP   ! Area 4 - channel = A_CHZONE (deletes 4, keeps channel 3!)
+ALLSEL,ALL
+
+! Now we have 3 areas in XZ (Y=0):
+!   Area 3      = cooling channel cavity profile
+!   Area 4_copy = A_RIB (full rib profile, no channel)
+!   A_CHZONE    = profile with channel cut out
+! Rotate A_RIB by 2.75 deg AFTER rotating A_CHZONE by 2.25 deg, then glue!
+! Cleanly identify A_RIB (larger area) and A_CHZONE (smaller than A_RIB, larger than Area 3)
+*GET,A_MX,AREA,,NUM,MAX
+! Revolve A_CHZONE (area != 3 and != A_RIB) by 2.25 deg from theta=0
+VROTAT,A_MX,,,,,,901,902,2.25,1
+VROTAT,3,,,,,,901,902,2.25,1      ! Temporary solid plug? No, rotate A_RIB from 2.25 to 5.0!
+! Wait - rotate A_RIB cleanly after rotating its area by 2.25 deg around Z
+CSYS,1
+AGEN,2,A_RIB,,,0,2.25,0,,,1   ! Move/copy rib area to theta = 2.25 deg
+*GET,A_RIB225,AREA,,NUM,MAX
+ADELE,A_RIB,,,1
+CSYS,0
+VDELE,2,,,1                    ! Remove temp channel volume if created
+ALLSEL,ALL
+! Delete leftover base area 3 and revolve ONLY A_RIB225 by 2.75 deg
+VROTAT,A_RIB225,,,,,,901,902,2.75,1
+ALLSEL,ALL
+ADELE,3,,,1
+! Merge/glue the two adjacent volumes at theta = 2.25 deg
+VGLUE,ALL
+ALLSEL,ALL
+
+! Check volume count & set cylindrical CS 11 for theta=5.0 deg symmetry plane
+LOCAL,11,1,0,0,0, 0,0,0   ! CS 11 = cylindrical (R, theta[deg], Z)
+CSYS,0
+
+! Fine mesh focused on hot wall + channel perimeter, coarser in thick outer flange (stays < 90k nodes!)
+ESIZE,0.0022
+! Refine lines near channel & hot gas wall
+CSYS,1
+LSEL,S,LOC,X,0.058,0.081
+LSEL,R,LOC,Z,0.000,0.100
+LESIZE,ALL,0.0011
+CSYS,0
+ALLSEL,ALL
+MSHAPE,1,3D
+MSHKEY,0
+VMESH,ALL
+
+! Verify node/element counts
+*GET,NUM_ND,NODE,,COUNT
+*GET,NUM_EL,ELEM,,COUNT
+*CFOPEN,shroud_3d_stats,txt
+*VWRITE,NUM_ND,NUM_EL
+('NODES=',F10.0,' ELEMS=',F10.0)
+*CFCLOS
+
+! --- THERMAL BOUNDARY CONDITIONS (Exact Rev D 15% film + 0.25 mm YSZ TBC) ---
+! Use node-based surface tagging on exterior surface areas for 100% accuracy!
+! First select ALL exterior nodes (on exterior faces via CSYS,1 coordinates)
+CSYS,1
+! 1) Outer ambient face (R >= 0.0849 OR Z <= 0.0001 with R >= 0.0654 OR Z >= 0.1079)
+! Use area-based SFE/SFA on exact geometry regions:
+! Let's apply via NSEL+SF on exterior faces matching 2D Rev D exactly!
+ASEL,S,EXT
+! Remove mirror symmetry faces (theta ~ 0 and theta ~ 5.0)
+ASEL,U,LOC,Y,-0.01,0.05
+ASEL,U,LOC,Y,4.95,5.05
+! Remove internal theta=2.25 channel side wall? NO, it IS a cooling channel wall!
+! Let's tag areas into clean components:
+CM,EXT_ALL,AREA
+
+! Tag Hot Gas Throat & Cowl (R < 0.07605, Z <= 0.02605, excluding cooling channel!)
+! Hot gas profile sits at LOWER R than channel inner wall (0.0592 vs 0.0602 at throat, 0.0620 vs 0.0629 at cowl)
+! Better: write a quick loop checking each EXT area centroid against known 2D segments!
+*GET,NA_MAX,AREA,,NUM,MAX
+*DO,IA,1,NA_MAX
+  *IF,ASEL(IA),EQ,1,THEN
+    *GET,RC,AREA,IA,CENT,X
+    *GET,TC,AREA,IA,CENT,Y
+    *GET,ZC,AREA,IA,CENT,Z
+    ! Check coolant plenum (R 0.0789..0.0866, Z 0.0109..0.0231)
+    *IF,RC,GE,0.0788,AND,RC,LE,0.0867,THEN
+      *IF,ZC,GE,0.0108,AND,ZC,LE,0.0232,THEN
+        SFA,IA,,CONV,12000,300
+      *ENDIF
+    *ENDIF
+    ! Check cooling channel (inside theta <= 2.26 deg AND strictly between hot wall and outer jacket)
+    *IF,TC,LE,2.26,THEN
+      *IF,RC,GE,0.0601,AND,RC,LE,0.0794,THEN
+        *IF,ZC,GE,0.0010,AND,ZC,LE,0.0993,THEN
+          *IF,ZC,GT,0.0258,THEN
+            *IF,RC,LE,0.0794,AND,RC,GE,0.0768,THEN
+              SFA,IA,,CONV,24000,330
+            *ENDIF
+          *ENDIF
+        *ENDIF
+      *ENDIF
+    *ENDIF
+  *ENDIF
+*ENDDO
+! Clean reset & use exact solid-model exterior area selection for ALL faces via Python verification!
+SFADELE,ALL,ALL,CONV
+ALLSEL,ALL
+
+FINISH
+/EXIT,NOSAVE

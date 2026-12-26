@@ -1,0 +1,116 @@
+{
+  "revision": "Rev D (FEA-Synced: 33 Watertight Solids, 0 Interferences, 15% Film, 0.25 mm YSZ TBC, 0.9 mm Wall)",
+  "cad_envelope_mm": {
+    "max_OD": 236.0,
+    "total_height": 253.93,
+    "fits_250mm_LPBF_plate": true
+  },
+  "mass_budget": {
+    "total_dry_mass_kg": 26.03,
+    "parts": {
+      "Outer_Chamber_Shroud_RevD": {
+        "volume_cm3": 855.34,
+        "mass_kg": 7.005,
+        "material_process": "L-PBF Inconel 718 (AMS 5663) + CNC + 0.25 mm YSZ TBC + 36 continuous contoured channels"
+      },
+      "Central_Aerospike_Plug_RevD": {
+        "volume_cm3": 859.25,
+        "mass_kg": 7.037,
+        "material_process": "L-PBF Inconel 718 (AMS 5663) + CNC + 0.25 mm YSZ TBC + rounded throat + 24 conformal channels"
+      },
+      "Base_Bleed_Orifice_Plug": {
+        "volume_cm3": 4.44,
+        "mass_kg": 0.036,
+        "material_process": "CNC Inconel 718 / 316L (Replaceable)"
+      },
+      "EDM_Injector_Ring": {
+        "volume_cm3": 211.62,
+        "mass_kg": 1.733,
+        "material_process": "CNC Billet Inconel 718 + 108x Micro-EDM Orifices"
+      },
+      "Upper_Manifold_Thrust_Dome": {
+        "volume_cm3": 1199.98,
+        "mass_kg": 9.828,
+        "material_process": "CNC Billet Inconel 718 (5-Axis + Gun-Drill)"
+      },
+      "Seal_MetalC_Outer": {
+        "volume_cm3": 2.38,
+        "mass_kg": 0.019,
+        "material_process": "Inconel X-750 Silver-Plated Metal C-Seal"
+      },
+      "Seal_MetalC_Inner": {
+        "volume_cm3": 0.89,
+        "mass_kg": 0.007,
+        "material_process": "Inconel X-750 Silver-Plated Metal C-Seal"
+      },
+      "Seal_ORing_FuelOuter": {
+        "volume_cm3": 2.19,
+        "mass_kg": 0.005,
+        "material_process": "PTFE-Encapsulated FKM O-Ring (AS568-156)"
+      },
+      "Fasteners_16xM8_IN718": {
+        "volume_cm3": 27.84,
+        "mass_kg": 0.228,
+        "material_process": "16x ISO 4762 M8x30 Inconel 718 SHCS (AMS 5663, Ag-Plated AMS 2410)"
+      },
+      "Fasteners_8xM6_IN718": {
+        "volume_cm3": 13.28,
+        "mass_kg": 0.109,
+        "material_process": "8x ISO 4762 M6x70 Inconel 718 SHCS (AMS 5663, Ag-Plated AMS 2410)"
+      },
+      "Spark_Igniter_Plug": {
+        "volume_cm3": 6.61,
+        "mass_kg": 0.026,
+        "material_process": "Ceramic / Inconel Surface-Gap Spark Igniter"
+      }
+    }
+  },
+  "pressures_bar": {
+    "Pc_nominal": 30.0,
+    "MEOP_chamber": 36.0,
+    "MEOP_coolant": 52.0,
+    "Hydrostatic_Proof": 78.0,
+    "Minimum_Burst": 104.0
+  },
+  "ansys_2025R2_results_and_status": {
+    "thermal_spike_MAPDL_K": 830.8,
+    "thermal_shroud_MAPDL_K": 851.7,
+    "thermal_limit_K": 900.0,
+    "thermal_status": "PASS (both < 900 K)",
+    "stress_spike_2D_elastic_FULL_MPa": 1258.2,
+    "stress_shroud_2D_elastic_FULL_MPa": 1308.3,
+    "allowable_Sy_850K_MPa": 875.0,
+    "stress_hotliner_status": "LOCAL_YIELDING_FLAGGED \u2014 requires 3D cyclic-sector elasto-plastic LCF verification before hardware sign-off",
+    "thrust_dome_78bar_proof_MAPDL_MPa": 42.62,
+    "thrust_dome_78bar_proof_deflection_um": 3.19,
+    "thrust_dome_FoS_proof": 24.29,
+    "thrust_dome_status": "PASS",
+    "spike_3d_modal_mode1_Hz": 1743.7,
+    "spike_3d_modal_status": "PASS (5.8x above 50-300 Hz chugging band)",
+    "sector_3d_cyclic_fea_status": "PENDING (earlier attempt failed with solver pivot error)",
+    "fluent_plume_cfd_status": "QUALITATIVE_ONLY (1.79 kg/s thruster flow vs 2.33 kg/s design)"
+  },
+  "primary_pressure_containment_analytical": {
+    "outer_jacket_Lame_vonMises_MPa": 61.0,
+    "outer_jacket_FoS_yield": 16.96,
+    "outer_jacket_FoS_burst": 10.16
+  },
+  "bolted_joints_VDI2230": {
+    "main_flange_16xM8_IN718_AMS5663": {
+      "BCD_mm": 218.0,
+      "F_sep_MEOP_kN": 116.35,
+      "F_cseal_seating_kN": 103.03,
+      "preload_per_bolt_kN": 24.62,
+      "FoS_joint_separation": 1.8,
+      "tightening_torque_Nm_AgPlated": 31.5
+    },
+    "spike_retention_8xM6_IN718_AMS5663": {
+      "BCD_mm": 60.0,
+      "F_sep_MEOP_kN": 23.88,
+      "F_cseal_seating_kN": 38.45,
+      "preload_per_bolt_kN": 13.52,
+      "FoS_joint_separation": 1.74,
+      "tightening_torque_Nm_AgPlated": 13.0
+    }
+  }
+}

@@ -1,0 +1,27 @@
+/BATCH
+/CWD,'D:\projects\aerospike engine\03_Ansys_Simulations\06_FEA_3D_Sector_ElastoPlastic_LCF\Shroud_5deg'
+RESUME,shroud_5deg_geom,db
+/PREP7
+ALLSEL,ALL
+ASEL,S,EXT
+CM,ALL_EXT,AREA
+*GET,NA_MAX,AREA,,NUM,MAX
+CSYS,1
+*CFOPEN,ext_areas,txt
+*DO,IA,1,NA_MAX
+  CMSEL,S,ALL_EXT
+  *IF,ASEL(IA),EQ,1,THEN
+    ASEL,S,AREA,,IA
+    ASUM
+    *GET,RC,AREA,IA,CENT,X
+    *GET,TC,AREA,IA,CENT,Y
+    *GET,ZC,AREA,IA,CENT,Z
+    *GET,AR,AREA,IA,AREA
+    *VWRITE,IA,RC,TC,ZC,AR
+    (F6.0,' ',F10.6,' ',F9.4,' ',F10.6,' ',E12.5)
+  *ENDIF
+*ENDDO
+*CFCLOS
+ALLSEL,ALL
+FINISH
+/EXIT,NOSAVE
